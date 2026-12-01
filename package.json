@@ -4,8 +4,12 @@
   "description": "2026 federal and Massachusetts tax projection calculator",
   "private": true,
   "scripts": {
-    "check": "node scripts/check-syntax.cjs do-io-2026.html",
-    "test": "node do-io-test-harness.cjs do-io-2026.html do-io-test-scenarios.json"
+    "check": "npm run check:2026 && npm run check:2027",
+    "check:2026": "node scripts/check-syntax.cjs do-io-2026.html",
+    "check:2027": "node scripts/check-syntax.cjs do-io-2027.html",
+    "test": "npm run test:2026 && npm run test:2027",
+    "test:2026": "node do-io-test-harness.cjs do-io-2026.html do-io-test-scenarios.json",
+    "test:2027": "node do-io-test-harness.cjs do-io-2027.html do-io-test-scenarios-2027.json"
   },
   "devDependencies": {
     "jsdom": "^24.1.0"
