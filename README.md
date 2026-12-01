@@ -100,7 +100,8 @@ traffic is a link you click.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The embedded DM Sans font is licensed separately under the
+SIL Open Font License 1.1; see [licenses/OFL-DM-Sans.txt](licenses/OFL-DM-Sans.txt).
 
 Copyright (c) 2026 Denise Yelvington.
 
