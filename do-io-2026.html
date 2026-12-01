@@ -790,8 +790,9 @@ footer a { color: var(--ink2); text-decoration: none; }
   position: relative;
   height: 0;
   margin: 1.5rem 8% 2rem;
-  border-top: 2px dashed #009688;
-  opacity: .55;
+  /* Fade lives in the border color, not element opacity, so the dot below
+     renders at full strength like the one on .py-state-panel does. */
+  border-top: 2px dashed rgba(0, 150, 136, .55);
 }
 .py-input-divider::after {
   content: '';
@@ -803,7 +804,6 @@ footer a { color: var(--ink2); text-decoration: none; }
   background: #009688;
   border-radius: 50%;
   box-shadow: 0 0 0 4px #f5f3ed;
-  opacity: 1.82;  /* compensate for parent opacity */
 }
 
 </style>
