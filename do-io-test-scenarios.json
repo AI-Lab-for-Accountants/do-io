@@ -1,0 +1,644 @@
+{
+  "_comment": "Ten reference scenarios validated against professional tax software (7 as of 22-Jul-26; QBI test MFJ and QBI test Single added 15-Sep-26; 199A cap test MFJ added 16-Sep-26). Inputs are raw paid/received amounts; Do-io applies statutory limits (SEP, SEHI, IRA, PAL, credits) internally. 'expected' = reference Total Federal Tax. 'known_delta' = accepted difference, signed as (do-io minus reference), with the cause documented in 'delta_note'. Per CONTRIBUTING.md, scenarios must use invented figures only - never client data, and no identifying firm or preparer details.",
+  "scenarios": [
+    {
+      "name": "2026 mfj",
+      "expected": 16443,
+      "inputs": {
+        "status": "mfj",
+        "tpage": "65plus",
+        "spage": "65plus",
+        "deps016": "2",
+        "deps17": "1",
+        "w2tp": 45000,
+        "w2sp": 30000,
+        "setp": 75000,
+        "sesp": 22000,
+        "interest": 100,
+        "divtotal": 1000,
+        "divqual": 800,
+        "stcg": -20000,
+        "ltcg": 15000,
+        "passive": -1000,
+        "active": 4000,
+        "rental": 3000,
+        "retdist": 5555,
+        "ssbene": 15000,
+        "unemp": 500,
+        "gambling": 400,
+        "otherinc": 300,
+        "tperpplan": "yes",
+        "sperpplan": "no",
+        "seretirtp": 6000,
+        "irasp": 8600,
+        "sehealthtp": 5000,
+        "otheradj": 500,
+        "tptips": "yes",
+        "tptipsamt": 25000,
+        "sptips": "yes",
+        "sptipsamt": 5000,
+        "tpot": "yes",
+        "tpotamt": 15000,
+        "newcar": "yes",
+        "autointerest": 8500,
+        "medical": 2500,
+        "salt": 13456,
+        "mortint": 8500,
+        "charity": 3500,
+        "gambloss": 5000,
+        "qbi": 4089,
+        "foreigntax": 30,
+        "fedwithheld": 2000,
+        "prioryearagihigh": "N"
+      }
+    },
+    {
+      "name": "low inc w ref ctc",
+      "expected": 2512,
+      "inputs": {
+        "status": "mfj",
+        "tpage": "65plus",
+        "spage": "under50",
+        "deps016": "1",
+        "deps17": "1",
+        "w2tp": 10000,
+        "w2sp": 15000,
+        "setp": 10000,
+        "sesp": 7777,
+        "interest": 100,
+        "divtotal": 1000,
+        "divqual": 800,
+        "stcg": -20000,
+        "ltcg": 15000,
+        "passive": -1000,
+        "active": 3222,
+        "rental": 3000,
+        "retdist": 5555,
+        "ssbene": 15000,
+        "unemp": 500,
+        "gambling": 400,
+        "otherinc": 300,
+        "tperpplan": "yes",
+        "sperpplan": "yes",
+        "seretirtp": 5000,
+        "seretirsp": 40000,
+        "sehealthtp": 100,
+        "sehealthsp": 30000,
+        "otheradj": 500,
+        "medical": 2500,
+        "salt": 13456,
+        "mortint": 8500,
+        "charity": 3500,
+        "gambloss": 5000,
+        "depcare": "yes",
+        "depcareKids": "1",
+        "depcareamt": 10000,
+        "foreigntax": 30,
+        "fedwithheld": 1000
+      }
+    },
+    {
+      "name": "2026 single",
+      "expected": 3198,
+      "inputs": {
+        "status": "single",
+        "tpage": "65plus",
+        "deps016": "1",
+        "w2tp": 65000,
+        "setp": 10000,
+        "interest": 100,
+        "divtotal": 1000,
+        "divqual": 800,
+        "stcg": -20000,
+        "ltcg": 15000,
+        "passive": -7000,
+        "active": 3000,
+        "rental": 2111,
+        "retdist": 5555,
+        "ssbene": 11000,
+        "unemp": 500,
+        "gambling": 400,
+        "otherinc": 300,
+        "tperpplan": "yes",
+        "seretirtp": 6000,
+        "iratp": 5910,
+        "sehealthtp": 5000,
+        "otheradj": 500,
+        "tptips": "yes",
+        "tptipsamt": 3000,
+        "tpot": "yes",
+        "tpotamt": 2000,
+        "medical": 2500,
+        "salt": 13456,
+        "mortint": 8500,
+        "charity": 900,
+        "gambloss": 5000,
+        "depcare": "yes",
+        "depcareKids": "1",
+        "depcareamt": 10000,
+        "foreigntax": 30,
+        "fedwithheld": 3000,
+        "estpaid": 7000
+      }
+    },
+    {
+      "name": "childcare cred",
+      "expected": 3589,
+      "inputs": {
+        "status": "single",
+        "tpage": "50-64",
+        "deps016": "3",
+        "w2tp": 100000,
+        "setp": 5000,
+        "interest": 100,
+        "divtotal": 1000,
+        "divqual": 800,
+        "stcg": -20000,
+        "ltcg": 15000,
+        "passive": -7000,
+        "active": 4000,
+        "rental": 2111,
+        "gambling": 1000,
+        "tperpplan": "no",
+        "iratp": 8600,
+        "newcar": "yes",
+        "autointerest": 8500,
+        "medical": 2500,
+        "charity": 3000,
+        "gambloss": 1200,
+        "depcare": "yes",
+        "depcareKids": "2",
+        "depcareamt": 10000,
+        "foreigntax": 30,
+        "fedwithheld": 1000
+      }
+    },
+    {
+      "name": "2026 HOH",
+      "expected": 62120,
+      "inputs": {
+        "status": "hoh",
+        "tpage": "65plus",
+        "deps016": "2",
+        "w2tp": 225500,
+        "setp": 75000,
+        "interest": 100,
+        "divtotal": 1000,
+        "divqual": 800,
+        "stcg": 1600,
+        "ltcg": 2600,
+        "passive": -1000,
+        "active": 3222,
+        "rental": 3000,
+        "retdist": 3000,
+        "ssbene": 2500,
+        "unemp": 500,
+        "otherinc": 300,
+        "tperpplan": "yes",
+        "seretirtp": 6000,
+        "sehealthtp": 5000,
+        "otheradj": 500,
+        "tptips": "yes",
+        "tptipsamt": 25000,
+        "tpot": "yes",
+        "tpotamt": 15000,
+        "medical": 2500,
+        "salt": 13456,
+        "mortint": 8500,
+        "charity": 900,
+        "gambloss": 4000,
+        "depcare": "yes",
+        "depcareKids": "2",
+        "depcareamt": 7800,
+        "foreigntax": 30,
+        "fedwithheld": 17500,
+        "addlmedwithheld": 450
+      },
+      "known_delta": -220,
+      "delta_note": "Reference scenario has Medicare wages $250,000 vs box-1 wages $225,500 (pre-tax deferrals). Do-io's wages input is box 1, so Additional Medicare Tax on wages computes on $225,500: understates by 0.9% x $24,500 = $220.50. Input-model limitation, documented and accepted."
+    },
+    {
+      "name": "ira test",
+      "expected": 1130,
+      "inputs": {
+        "status": "mfj",
+        "tpage": "under50",
+        "spage": "under50",
+        "deps016": "1",
+        "setp": 8000,
+        "stcg": 2000,
+        "tperpplan": "no",
+        "iratp": 7435
+      }
+    },
+    {
+      "name": "high income SE test",
+      "expected": 1202319,
+      "inputs": {
+        "status": "mfj",
+        "tpage": "under50",
+        "spage": "under50",
+        "deps016": "1",
+        "setp": 3200000,
+        "interest": 44500,
+        "divtotal": 500,
+        "divqual": 500,
+        "ltcg": 5000,
+        "tperpplan": "yes",
+        "seretirtp": 23500,
+        "sehealthtp": 40000,
+        "salt": 40000,
+        "charity": 10000,
+        "foreigntax": 0,
+        "estpaid": 325000
+      }
+    },
+    {
+      "name": "QBI test MFJ",
+      "expected": 173462,
+      "inputs": {
+        "status": "mfj",
+        "w2tp": 150000,
+        "ltcg": 250000,
+        "active": 700000,
+        "salt": 40000,
+        "mortint": 45000,
+        "charity": 300000,
+        "qbi": 400,
+        "fedwithheld": 0
+      },
+      "known_delta": 86,
+      "delta_note": "Do-io does not reduce net investment income by state income taxes properly allocable to it under Reg. 1.1411-4(f)(3)(iii). Reference software allocates the $10,000 allowed SALT pro rata by NII/AGI: $10,000 x 250,000/1,100,000 = $2,273 here, cutting NIIT by $86. Do-io's single SALT field mixes income tax with real estate tax, only the former being allocable, so the allocation is not modeled. Overstates tax, conservative, accepted.",
+      "purpose": "Sec. 68 2/37 phasedown with prong (2) binding, at high income with large itemized deductions. Validates the phasedown base (AGI less QBI less below-line), SALT phasedown to the $10,000 floor, and the 0.5% AGI charitable floor. Reference itemized after Sec. 68 = $331,614; taxable income = $767,986; both matched by do-io to the dollar. QBI deduction is the $400 Sec. 199A(i) minimum, so the Sec. 199A(a)(2) cap does not bind in this scenario."
+    },
+    {
+      "name": "QBI test Single",
+      "expected": 155790,
+      "inputs": {
+        "status": "single",
+        "w2tp": 120000,
+        "ltcg": 250000,
+        "active": 600000,
+        "salt": 40000,
+        "mortint": 45000,
+        "charity": 300000,
+        "qbi": 400,
+        "fedwithheld": 0
+      },
+      "known_delta": 98,
+      "delta_note": "Do-io does not reduce net investment income by state income taxes properly allocable to it under Reg. 1.1411-4(f)(3)(iii). Reference software allocates the $10,000 allowed SALT pro rata by NII/AGI: $10,000 x 250,000/970,000 = $2,577 here, cutting NIIT by $98. Do-io's single SALT field mixes income tax with real estate tax, only the former being allocable, so the allocation is not modeled. Overstates tax, conservative, accepted.",
+      "purpose": "Single-filer counterpart at the $640,600 threshold, where Sec. 68 prongs (1) and (2) are close ($18,927 vs $13,659). Reference itemized after Sec. 68 = $332,366; taxable income = $637,234; both matched by do-io to the dollar."
+    },
+    {
+      "name": "199A cap test MFJ",
+      "expected": 158841,
+      "inputs": {
+        "status": "mfj",
+        "active": 400000,
+        "ltcg": 500000,
+        "qbi": 80000,
+        "fedwithheld": 0
+      },
+      "purpose": "Sec. 199A(a)(2) overall limitation, isolated. Taxpayer takes the standard deduction, so there are no itemized deductions for Sec. 68 to reduce and the phasedown drops out even though income exceeds the 37% threshold. Taxable income of $794,240 also clears the Sec. 199A phase-in ceiling, so the W-2 wage limit is fully applicable rather than partially phased; entity assumed non-SSTB with $300,000 of allocable W-2 wages so that limit does not bind and the tentative deduction is a clean 20% ($80,000). Reference caps the deduction at $73,560 (20% of $867,800 taxable income less $500,000 net capital gain); do-io matches exactly. No SALT deduction, so the NIIT allocable-state-tax delta seen in the QBI test scenarios cannot arise. Zero delta."
+    }
+  ],
+  "_ww_comment": "Wage Wizard HSA cases. 2026 limits: $4,400 self-only, $8,750 family, $1,000 age-55 catch-up (individual). IRC 223(b)(5): if either spouse has family HDHP coverage, both spouses are treated as having family coverage and share ONE family limit, divided as they agree; only the catch-up stays individual. Figures are invented. Expected values are the combined excludable amount.",
+  "ww_scenarios": [
+    {
+      "name": "hsa mfj both family max",
+      "married": true,
+      "tp": {
+        "coverage": "family",
+        "hsa": 8750,
+        "age55": false
+      },
+      "sp": {
+        "coverage": "family",
+        "hsa": 8750,
+        "age55": false
+      },
+      "expected": 8750
+    },
+    {
+      "name": "hsa mfj family + selfonly",
+      "married": true,
+      "tp": {
+        "coverage": "family",
+        "hsa": 8750,
+        "age55": false
+      },
+      "sp": {
+        "coverage": "self",
+        "hsa": 4400,
+        "age55": false
+      },
+      "expected": 8750
+    },
+    {
+      "name": "hsa mfj both 55+",
+      "married": true,
+      "tp": {
+        "coverage": "family",
+        "hsa": 9750,
+        "age55": true
+      },
+      "sp": {
+        "coverage": "family",
+        "hsa": 9750,
+        "age55": true
+      },
+      "expected": 10750
+    },
+    {
+      "name": "hsa mfj one 55+",
+      "married": true,
+      "tp": {
+        "coverage": "family",
+        "hsa": 9750,
+        "age55": true
+      },
+      "sp": {
+        "coverage": "family",
+        "hsa": 2000,
+        "age55": false
+      },
+      "expected": 9750
+    },
+    {
+      "name": "hsa mfj spouse ineligible",
+      "married": true,
+      "tp": {
+        "coverage": "family",
+        "hsa": 8750,
+        "age55": false
+      },
+      "sp": {
+        "coverage": "none",
+        "hsa": 3000,
+        "age55": false
+      },
+      "expected": 8750
+    },
+    {
+      "name": "hsa mfj both self-only",
+      "married": true,
+      "tp": {
+        "coverage": "self",
+        "hsa": 4400,
+        "age55": false
+      },
+      "sp": {
+        "coverage": "self",
+        "hsa": 4400,
+        "age55": false
+      },
+      "expected": 8800
+    },
+    {
+      "name": "hsa mfj under the limit",
+      "married": true,
+      "tp": {
+        "coverage": "family",
+        "hsa": 3000,
+        "age55": false
+      },
+      "sp": {
+        "coverage": "family",
+        "hsa": 2000,
+        "age55": false
+      },
+      "expected": 5000
+    },
+    {
+      "name": "hsa mfj prorated 6k/6k",
+      "married": true,
+      "tp": {
+        "coverage": "family",
+        "hsa": 6000,
+        "age55": false
+      },
+      "sp": {
+        "coverage": "family",
+        "hsa": 6000,
+        "age55": false
+      },
+      "expected": 8750
+    },
+    {
+      "name": "hsa single family",
+      "married": false,
+      "tp": {
+        "coverage": "family",
+        "hsa": 8750,
+        "age55": false
+      },
+      "sp": null,
+      "expected": 8750
+    },
+    {
+      "name": "hsa single over limit",
+      "married": false,
+      "tp": {
+        "coverage": "family",
+        "hsa": 12000,
+        "age55": false
+      },
+      "sp": null,
+      "expected": 8750
+    }
+  ],
+  "_ma_comment": "Massachusetts state build. 2026: flat 5% on ordinary income, 8.5% on net short-term capital gains, 4% surtax on TAXABLE income over $1,107,750 (G.L. c. 62 s. 4(d)). Personal exemption $4,400 single / $8,800 MFJ. Deductions: 529 $1,000 single or $2,000 MFJ (s. 3(B)(a)(19)); charitable, cash and noncash, no itemizing required (s. 3(B)(a)(13)); FICA and MA or US contributory pension contributions $2,000 per spouse (s. 3(B)(a)(3) and (a)(4)). Child and Family Tax Credit $440 per qualifying individual, refundable (s. 6(x)). Capital loss ordering per s. 2(c)(2) with a $2,000 aggregate against interest and dividends per s. 2(c)(4). FICA auto-fills from federal wages, so cases with $90,000 of wages carry the full $2,000 deduction. All figures are invented.",
+  "ma_scenarios": [
+    {
+      "name": "ma 529 cap single ($1,000)",
+      "note": "90,000 wages less 529 1,000 less FICA 2,000 = 87,000; less 4,400 exemption = 82,600 x 5%",
+      "federal": {
+        "status": "single",
+        "w2tp": 90000
+      },
+      "ma": {
+        "ma-wages-tp": 90000,
+        "ma-529": 2000
+      },
+      "expected": 4130
+    },
+    {
+      "name": "ma 529 cap mfj ($2,000)",
+      "note": "90,000 less 529 2,000 less FICA 2,000 = 86,000; less 8,800 exemption = 77,200 x 5%",
+      "federal": {
+        "status": "mfj",
+        "w2tp": 90000
+      },
+      "ma": {
+        "ma-wages-tp": 90000,
+        "ma-529": 2500
+      },
+      "expected": 3860
+    },
+    {
+      "name": "ma charitable deduction",
+      "note": "90,000 less charitable 5,000 less FICA 2,000 = 83,000; less 4,400 = 78,600 x 5%",
+      "federal": {
+        "status": "single",
+        "w2tp": 90000
+      },
+      "ma": {
+        "ma-wages-tp": 90000,
+        "ma-charitable": 5000
+      },
+      "expected": 3930
+    },
+    {
+      "name": "ma fica deduction capped at 2,000",
+      "note": "FICA on 90,000 wages is 6,885, capped at 2,000; 88,000 less 4,400 = 83,600 x 5%",
+      "federal": {
+        "status": "single",
+        "w2tp": 90000
+      },
+      "ma": {
+        "ma-wages-tp": 90000
+      },
+      "expected": 4180
+    },
+    {
+      "name": "ma cftc refundable, liability floor",
+      "note": "tax before credit 703.50; credit 2 x 440 = 880; liability floors at 0",
+      "federal": {
+        "status": "single",
+        "w2tp": 20000
+      },
+      "ma": {
+        "ma-wages-tp": 20000,
+        "ma-cftc-kids": 2
+      },
+      "expected": 0
+    },
+    {
+      "name": "ma cftc excess refunded",
+      "note": "two children under 13; tax before credit 703.50; credit 2 x 440 = 880; the 176.50 excess is refunded under s. 6(x)",
+      "federal": {
+        "status": "single",
+        "w2tp": 20000
+      },
+      "ma": {
+        "ma-wages-tp": 20000,
+        "ma-cftc-kids": 2
+      },
+      "check": "balance",
+      "expected": -177
+    },
+    {
+      "name": "ma LT loss vs ST gain then int/div",
+      "note": "LT loss 10,000 absorbs ST gain 6,000 first, then 2,000 vs interest; 2,000 carries forward",
+      "federal": {
+        "status": "single",
+        "w2tp": 50000
+      },
+      "ma": {
+        "ma-wages-tp": 50000,
+        "ma-interest": 5000,
+        "st-mastcg": 6000,
+        "ma-ltcg": -10000
+      },
+      "expected": 2330
+    },
+    {
+      "name": "ma ST loss vs int/div then LT gain",
+      "note": "ST loss 5,000 takes 2,000 against interest, then 3,000 against the LT gain",
+      "federal": {
+        "status": "single",
+        "w2tp": 50000
+      },
+      "ma": {
+        "ma-wages-tp": 50000,
+        "ma-interest": 4000,
+        "st-mastcg": -5000,
+        "ma-ltcg": 10000
+      },
+      "expected": 2630
+    },
+    {
+      "name": "ma both losses, 2,000 aggregate cap",
+      "note": "ST loss uses the whole 2,000; LT loss gets none and carries 3,000. s. 2(c)(4)",
+      "federal": {
+        "status": "single",
+        "w2tp": 50000
+      },
+      "ma": {
+        "ma-wages-tp": 50000,
+        "ma-interest": 10000,
+        "st-mastcg": -3000,
+        "ma-ltcg": -3000
+      },
+      "expected": 2580
+    },
+    {
+      "name": "ma non-MA muni added back",
+      "note": "4,000 of other states muni interest is taxable in MA; MA muni is not",
+      "federal": {
+        "status": "single",
+        "w2tp": 50000
+      },
+      "ma": {
+        "ma-wages-tp": 50000,
+        "ma-othermuni": 4000,
+        "ma-manuni": 4000
+      },
+      "expected": 2380
+    },
+    {
+      "name": "ma prior-year overpayment applied",
+      "note": "tax 4,180 less withholding 3,000 less prior-year overpayment 1,500 = 320 refund",
+      "federal": {
+        "status": "single",
+        "w2tp": 90000
+      },
+      "ma": {
+        "ma-wages-tp": 90000,
+        "st-withheld": 3000,
+        "st-priorover": 1500
+      },
+      "check": "balance",
+      "expected": -320
+    },
+    {
+      "name": "ma surtax on taxable income",
+      "note": "TI 1,193,600 less 1,107,750 = 85,850 x 4% = 3,434 plus 59,680 at 5%. Using AGI as the base would give 63,290, which is the pre-fix answer.",
+      "federal": {
+        "status": "single",
+        "w2tp": 1200000
+      },
+      "ma": {
+        "ma-wages-tp": 1200000
+      },
+      "expected": 63114
+    },
+    {
+      "name": "ma cftc full refund, zero liability",
+      "note": "3,000 of wages leaves no MA liability after the 4,400 personal exemption; two children under 13 produce the full 880 as a refund, s. 6(x)",
+      "federal": {
+        "status": "single",
+        "w2tp": 3000
+      },
+      "ma": {
+        "ma-wages-tp": 3000,
+        "ma-cftc-kids": 2
+      },
+      "check": "balance",
+      "expected": -880
+    },
+    {
+      "name": "ma charitable carries from federal",
+      "note": "federal charitable entry of 7,500 flows to MA with no MA-side entry; 90,000 less 7,500 less FICA 2,000 = 80,500; less 4,400 = 76,100 x 5%",
+      "federal": {
+        "status": "single",
+        "w2tp": 90000,
+        "charity": 7500
+      },
+      "ma": {
+        "ma-wages-tp": 90000
+      },
+      "expected": 3805
+    }
+  ]
+}

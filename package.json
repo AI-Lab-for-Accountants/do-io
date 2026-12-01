@@ -1,0 +1,14 @@
+{
+  "name": "do-io-tax-2026",
+  "version": "1.0.0",
+  "description": "2026 federal and Massachusetts tax projection calculator",
+  "private": true,
+  "scripts": {
+    "check": "node scripts/check-syntax.cjs do-io-2026.html",
+    "test": "node do-io-test-harness.cjs do-io-2026.html do-io-test-scenarios.json"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  },
+  "license": "MIT"
+}
