@@ -6,7 +6,8 @@
 <title>Do-io Tax Calculator</title>
 <meta name="description" content="Do-io: free federal and state tax planning calculator. Choose a tax year.">
 <!-- Year picker. Each new tax year, add a card pointing at the new file
-     (e.g. do-io-2028.html). Nothing here is fetched from anywhere. -->
+     (e.g. do-io-2028.html). The logo image is served from do-io.tax
+     (Denise's site); nothing typed in the calculators is sent anywhere. -->
 <style>
   :root {
     --bg: #f5f3ed; --card: #ffffff; --ink: #1f2a2e; --ink2: #4a5a60;
@@ -21,7 +22,7 @@
          font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
          line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
   main { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 56px 16px 32px; }
-  .brand { font-weight: 700; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--teal); margin: 0 0 8px; }
+  .logo { display: block; width: 160px; height: auto; border-radius: 8px; margin: 0 0 20px; background: #222222; }
   h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; }
   .lede { color: var(--ink2); margin: 0 0 32px; font-size: 17px; max-width: 34em; }
   .years { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
@@ -40,7 +41,7 @@
 </head>
 <body>
 <main>
-  <p class="brand">Do-io</p>
+  <img class="logo" src="https://static.wixstatic.com/media/db4dd6_8a88d979bde44242813f902e016f9f40~mv2.png/v1/crop/x_0,y_1150,w_4500,h_2540/fill/w_480,h_271,al_c,q_90/do-io-logo.png" width="160" height="90" alt="Do-io">
   <h1>Tax planning calculator</h1>
   <p class="lede">Federal and state tax projections that run entirely in your browser. Nothing you type is sent anywhere. Choose the tax year you are planning for.</p>
 
