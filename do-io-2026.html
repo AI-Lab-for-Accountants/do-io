@@ -922,14 +922,29 @@ footer a { color: var(--ink2); text-decoration: none; }
       <div class="f"><label>Qualified dividends <span class="hint">(if unsure, leave blank)</span></label><input type="text" inputmode="decimal" id="divqual" placeholder="0" min="0"></div>
       <div class="f"><label>Short-term capital gain/(loss)</label><input type="text" inputmode="decimal" id="stcg" placeholder="0"></div>
       <div class="f"><label>Long-term capital gain/(loss) <span class="hint">(if unsure, assume short-term)</span></label><input type="text" inputmode="decimal" id="ltcg" placeholder="0"></div>
-      <div class="f"><label>Passive income/(loss) <span class="hint">(rental, royalties, passive K-1)</span></label><input type="text" inputmode="decimal" id="passive" placeholder="0"></div>
+      <!-- The disposition question lives inside the passive cell, not as its own
+           grid row, so it sits under the passive input rather than beside it. -->
+      <div class="f">
+        <label>Passive income/(loss) <span class="hint">(rental, royalties, passive K-1)</span></label>
+        <input type="text" inputmode="decimal" id="passive" placeholder="0">
+        <label style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;margin-top:.6rem">
+          <input type="checkbox" id="passivedisp" style="width:auto;margin:.15rem 0 0;flex:none" onchange="togglePassiveDisp()">
+          <span>Was a passive activity disposed of this year?</span>
+        </label>
+        <div class="sub">IRC &sect;469(g): on a fully taxable disposition of an entire interest to an unrelated party, that activity's losses stop being passive and are allowed in full.</div>
+        <div class="cond" id="passivedisp-wrap" style="margin-top:.6rem">
+          <label>Passive loss fully allowed on disposition</label>
+          <input type="text" inputmode="decimal" id="passivedisploss" placeholder="0" min="0">
+          <div class="sub">Enter as a positive number: the disposed activity's loss, including any prior-year suspended loss it releases. Allowed in full, outside the &sect;469(i) $25,000 allowance. Other activities' losses stay limited.</div>
+        </div>
+      </div>
       <div class="f"><label>Active S-corp / partnership income/(loss) <span class="hint">(not SE)</span></label><input type="text" inputmode="decimal" id="active" placeholder="0"></div>
       <div class="f"><label>Active rental real estate income/(loss)</label><input type="text" inputmode="decimal" id="rental" placeholder="0"></div>
       <div class="f"><label>Taxable retirement distributions</label><input type="text" inputmode="decimal" id="retdist" placeholder="0" min="0"></div>
       <div class="f"><label>Total Social Security benefits</label><input type="text" inputmode="decimal" id="ssbene" placeholder="0" min="0"></div>
       <div class="f"><label>Unemployment benefits</label><input type="text" inputmode="decimal" id="unemp" placeholder="0" min="0"></div>
       <div class="f"><label>Gambling winnings</label><input type="text" inputmode="decimal" id="gambling" placeholder="0" min="0"></div>
-      <div class="f"><label>Other income</label><input type="text" inputmode="decimal" id="otherinc" placeholder="0"></div>
+      <div class="f"><label>Other income/(loss)</label><input type="text" inputmode="decimal" id="otherinc" placeholder="0"><div class="sub">Enter a loss as -5000 or (5,000).</div></div>
     </div>
   </div>
 
@@ -2269,7 +2284,18 @@ const P = {
 // HELPERS
 // ════════════════════════════════════════════════
 const $ = id => document.getElementById(id);
-const v = id => { const el = $(id); if (!el) return 0; return parseFloat((el.value || '').toString().replace(/,/g, '')) || 0; };
+// Accepts a plain number, a leading minus, or the accounting convention (1,234)
+// for a loss. Preparers write losses in parentheses; silently reading that as 0
+// is worse than rejecting it, because nothing on screen says the entry was lost.
+const v = id => {
+  const el = $(id);
+  if (!el) return 0;
+  let str = (el.value || '').toString().trim().replace(/[,$\s]/g, '');
+  let neg = false;
+  if (/^\(.*\)$/.test(str)) { neg = true; str = str.slice(1, -1); }
+  const num = parseFloat(str) || 0;
+  return neg ? -Math.abs(num) : num;
+};
 const sel = id => $(id) ? $(id).value : '';
 const fmt = n => '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
 const formatWithCommas = n => Math.round(n).toLocaleString('en-US');
@@ -2674,7 +2700,7 @@ function calcEITC(earnedIncome, agi, invIncome, numKids, status) {
 //   netPassiveContribution — amount that flows into AGI (positive if net gain; negative if §469(i)-allowed loss)
 //   allowanceLimit         — the §469(i) allowance cap given MAGI/status
 //   suspendedLoss          — the portion of net loss that is NOT allowed (carried forward)
-function calcPAL(passive, rental, magi, status) {
+function calcPAL(passive, rental, magi, status, dispositionLoss) {
   const isMFS = (status === 'mfs');
   // §469(i) allowance limit based on MAGI (we assume MFS living apart; if living together, the cap is $0)
   let allowanceLimit = 0;
@@ -2686,11 +2712,22 @@ function calcPAL(passive, rental, magi, status) {
     if (magi <= 50000) allowanceLimit = 12500;
     else if (magi < 75000) allowanceLimit = Math.max(0, 12500 - 0.5 * (magi - 50000));
   }
-  // Step 1: Net all passive activities
-  const passiveNet = passive + rental;
+  // Step 0: §469(g)(1)(A). A fully taxable disposition of an entire interest to an
+  // unrelated party takes that activity's losses out of §469 altogether: they are
+  // allowed in full, ahead of the netting below and free of the §469(i) allowance.
+  // Carve the disposed activity's loss out of the current-year passive figure, but
+  // only as far as that figure reaches. Anything beyond it is prior-year suspended
+  // loss the disposition releases, which was never in this year's number, so it is
+  // allowed on top rather than netted again.
+  const dispLoss = Math.max(0, dispositionLoss || 0);
+  const carveOut = Math.min(dispLoss, Math.max(0, -passive));
+  const passiveAfterDisp = passive + carveOut;
+  // Step 1: Net the remaining passive activities
+  const passiveNet = passiveAfterDisp + rental;
   if (passiveNet >= 0) {
     // Net positive — fully includable in AGI; no §469(i) needed
-    return { netPassiveContribution: passiveNet, allowanceLimit, suspendedLoss: 0 };
+    return { netPassiveContribution: passiveNet - dispLoss, allowanceLimit,
+             suspendedLoss: 0, dispositionAllowed: dispLoss };
   }
   // Step 2: Net is a loss. Determine how much is attributable to active rental real estate.
   // The §469(i) allowance only applies to the portion attributable to active rental RE,
@@ -2704,10 +2741,23 @@ function calcPAL(passive, rental, magi, status) {
   const allowed = Math.min(rentalAttributableLoss, allowanceLimit);
   const suspendedLoss = -(totalNetLoss - allowed);
   return {
-    netPassiveContribution: -allowed,  // negative → reduces AGI by this amount
+    netPassiveContribution: -allowed - dispLoss,  // negative → reduces AGI by this amount
     allowanceLimit,
-    suspendedLoss
+    suspendedLoss,
+    dispositionAllowed: dispLoss
   };
+}
+
+// Show or hide the disposition amount field, and clear it when unticked so an
+// unchecked box can never leave a stale figure feeding the calculation.
+function togglePassiveDisp() {
+  const cb = document.getElementById('passivedisp');
+  const wrap = document.getElementById('passivedisp-wrap');
+  const amt = document.getElementById('passivedisploss');
+  const on = !!(cb && cb.checked);
+  if (wrap) wrap.style.display = on ? 'block' : 'none';
+  if (!on && amt) amt.value = '';
+  if (typeof calcAll === 'function') calcAll();
 }
 
 // ════════════════════════════════════════════════
@@ -2830,7 +2880,11 @@ function calcAll() {
   // Modified AGI for §469(i) phase-out — excludes passive/rental/active and SS
   const magi469 = w2tp + w2sp + setp + sesp + interest + divTotal + netCGForAGI + retDist + unemp + gambling + otherInc
     - (seHealthTP + seHealthSP) - (seRetirTP + seRetirSP) - otherAdj;
-  const palResult = calcPAL(passive, rental, magi469, status);
+  const passiveDispLoss = (function () {
+    const cb = $('passivedisp');
+    return (cb && cb.checked) ? Math.abs(v('passivedisploss')) : 0;
+  })();
+  const palResult = calcPAL(passive, rental, magi469, status, passiveDispLoss);
   // netPassiveContribution is the IRC-correct amount that flows into AGI (positive if net gain;
   // negative when §469(i) allows the rental-attributable portion of a net loss).
   const netPassiveContribution = palResult.netPassiveContribution;
@@ -2840,7 +2894,8 @@ function calcAll() {
   // then a balancing "Allowed losses" line so the visible rows always sum to netPassiveContribution.
   const passiveForIncome = passive > 0 ? passive : 0;
   const rentalForIncome = rental > 0 ? rental : 0;
-  const allowedLosses = netPassiveContribution - (passiveForIncome + rentalForIncome); // ≤ 0
+  const palDispAllowed = palResult.dispositionAllowed || 0;
+  const allowedLosses = (netPassiveContribution + palDispAllowed) - (passiveForIncome + rentalForIncome); // ≤ 0
 
   // Pre-SS income for SS taxability
   // Pre-SS MAGI (matches spreadsheet E57/E63/E69/E75; IRC §86(b)(2)):
@@ -3213,13 +3268,18 @@ function calcAll() {
     ['Active rental real estate (positive only)', rentalForIncome, rental < 0 ? 'muted' : ''],
     ['Retirement distributions', retDist],
     ['Taxable Social Security', taxableSS],
-    ['Unemployment / other', unemp + gambling + otherInc],
+    ['Unemployment benefits', unemp],
+    ['Gambling winnings', gambling],
+    ['Other income/(loss)', otherInc],
   ].filter(([,val]) => val !== 0);
   // Net the allowed passive losses (§469) into income BEFORE the subtotal — these
   // are baked into Schedule E income on Form 1040 line 8 / line 9 (Total income),
   // not treated as an above-the-line adjustment.
   if (allowedLosses < 0) {
     incomeLines.push(['Less: Allowed passive losses', allowedLosses]);
+  }
+  if (palDispAllowed > 0) {
+    incomeLines.push(['Less: Loss allowed on disposition (\u00a7469(g))', -palDispAllowed]);
   }
   // Total income subtotal — sums everything above (matches Form 1040 line 9)
   const totalIncomeSum = incomeLines.reduce((sum, item) => sum + item[1], 0);
@@ -3228,8 +3288,21 @@ function calcAll() {
     ['Total income', totalIncomeSum, 'tot'],
   ];
   // Adjustments to income (above-the-line), then AGI
-  if (totalAboveLine !== 0) {
-    incItems.push(['Less: above-the-line deductions', -totalAboveLine]);
+  // Itemised rather than lumped. One-half SE tax is computed, not entered, so a
+  // single total never ties to anything the user typed and reads as a mistake.
+  const adjRows = [
+    ['One-half self-employment tax', totalSEDeduction],
+    ['SEP / SIMPLE / solo 401(k) \u2014 taxpayer', seRetirTP],
+    ['SEP / SIMPLE / solo 401(k) \u2014 spouse', seRetirSP],
+    ['Traditional IRA \u2014 taxpayer', iraTP],
+    ['Traditional IRA \u2014 spouse', iraSP],
+    ['Self-employed health insurance \u2014 taxpayer', seHealthTP],
+    ['Self-employed health insurance \u2014 spouse', seHealthSP],
+    ['Other adjustments', otherAdj],
+  ].filter(function (row) { return row[1] !== 0; });
+  adjRows.forEach(function (row) { incItems.push(['Less: ' + row[0], -row[1]]); });
+  if (adjRows.length > 1) {
+    incItems.push(['Total above-the-line deductions', -totalAboveLine]);
   }
   incItems.push(['Estimated AGI', agi2, 'tot']);
   // Filing information panel — friendly summary of the user's filing inputs
